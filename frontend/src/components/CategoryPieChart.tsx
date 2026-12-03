@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { Cell, Legend, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
+import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
 import type { TooltipProps } from "recharts";
 import type { Transaction } from "../types";
 
@@ -109,18 +109,8 @@ export default function CategoryPieChart({ transactions, allTransactions, onCate
     return colors;
   }, [allData]);
 
-  const activeCategories = useMemo(() => new Set(data.map((row) => row.name)), [data]);
-
-  const legendPayload = useMemo(
-    () =>
-      allData.map((row) => ({
-        id: row.name,
-        value: row.name,
-        type: "circle" as const,
-        color: activeCategories.has(row.name) ? colorByCategory.get(row.name) : "#9a9aa3"
-      })),
-    [allData, activeCategories, colorByCategory]
-  );
+  // Hidden categories are missing here and keep their unfiltered total in the legend.
+  const activeValues = useMemo(() => new Map(data.map((row) => [row.name, row.value])), [data]);
 
   return (
     <section className="card chart-card">
@@ -129,50 +119,74 @@ export default function CategoryPieChart({ transactions, allTransactions, onCate
       {allData.length === 0 ? (
         <p className="empty">No data for chart.</p>
       ) : (
-        <div className="chart-container">
-          <ResponsiveContainer width="100%" height="100%">
-            <PieChart>
-              <Pie
-                data={data}
-                dataKey="value"
-                nameKey="name"
-                cx="50%"
-                cy="50%"
-                innerRadius="52%"
-                outerRadius="72%"
-                paddingAngle={2}
-                cornerRadius={4}
-                stroke="none"
-                label={({ value }: { value: number }) => value.toFixed(2)}
-                onClick={(entry: { name?: string }) => {
-                  if (entry.name) {
-                    onCategoryClick?.(entry.name);
-                  }
-                }}
-                className={onCategoryClick ? "pie-clickable" : undefined}
-              >
-                {data.map((entry) => (
-                  <Cell key={entry.name} fill={colorByCategory.get(entry.name)} />
-                ))}
-              </Pie>
-              <Tooltip content={<CategoryTooltip />} />
-              <Legend
-                iconType="circle"
-                iconSize={8}
-                payload={legendPayload}
-                formatter={(value: string) => (
-                  <span className={activeCategories.has(value) ? undefined : "legend-inactive"}>{value}</span>
-                )}
-                onClick={(entry: { value?: string }) => {
-                  if (entry.value) {
-                    onCategoryClick?.(entry.value);
-                  }
-                }}
-                wrapperStyle={onCategoryClick ? { cursor: "pointer" } : undefined}
-              />
-            </PieChart>
-          </ResponsiveContainer>
-        </div>
+        <>
+          <div className="chart-container">
+            <ResponsiveContainer width="100%" height="100%">
+              <PieChart>
+                <Pie
+                  data={data}
+                  dataKey="value"
+                  nameKey="name"
+                  cx="50%"
+                  cy="50%"
+                  innerRadius="66%"
+                  outerRadius="92%"
+                  paddingAngle={2}
+                  cornerRadius={4}
+                  stroke="none"
+                  onClick={(entry: { name?: string }) => {
+                    if (entry.name) {
+                      onCategoryClick?.(entry.name);
+                    }
+                  }}
+                  className={onCategoryClick ? "pie-clickable" : undefined}
+                >
+                  {data.map((entry) => (
+                    <Cell key={entry.name} fill={colorByCategory.get(entry.name)} />
+                  ))}
+                </Pie>
+                <Tooltip content={<CategoryTooltip />} />
+              </PieChart>
+            </ResponsiveContainer>
+          </div>
+          {/* Amounts live here rather than around the ring, where they were cut off and overlapped in a narrow card. */}
+          <ul className="pie-legend">
+            {allData.map((row) => {
+              const activeValue = activeValues.get(row.name);
+              const isActive = activeValue !== undefined;
+              const content = (
+                <>
+                  <span
+                    className="pie-legend-dot"
+                    style={{ background: isActive ? colorByCategory.get(row.name) : "#9a9aa3" }}
+                  />
+                  <span className={isActive ? "pie-legend-name" : "pie-legend-name legend-inactive"} title={row.name}>
+                    {row.name}
+                  </span>
+                  <span className={isActive ? "pie-legend-value" : "pie-legend-value legend-inactive"}>
+                    {(activeValue ?? row.value).toFixed(2)}
+                  </span>
+                </>
+              );
+              return (
+                <li key={row.name}>
+                  {onCategoryClick ? (
+                    <button
+                      type="button"
+                      className="pie-legend-item"
+                      aria-pressed={isActive}
+                      onClick={() => onCategoryClick(row.name)}
+                    >
+                      {content}
+                    </button>
+                  ) : (
+                    <div className="pie-legend-item">{content}</div>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </>
       )}
     </section>
   );

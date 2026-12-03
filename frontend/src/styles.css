@@ -1010,10 +1010,10 @@ tbody tr:not(.receipt-row):hover td {
 }
 
 .chart-container {
-  height: 360px;
+  height: 240px;
 }
 
-.chart-container .legend-inactive {
+.pie-legend .legend-inactive {
   opacity: 0.45;
   text-decoration: line-through;
 }
@@ -1032,18 +1032,54 @@ tbody tr:not(.receipt-row):hover td {
   outline: none;
 }
 
-.chart-container .recharts-legend-item-text {
-  color: var(--text-muted) !important;
+.pie-legend {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pie-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 5px 6px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text-muted);
+  font: inherit;
   font-size: 13px;
+  text-align: left;
 }
 
-.chart-container .recharts-pie-label-text {
-  fill: var(--text-muted);
-  font-size: 12px;
+button.pie-legend-item {
+  cursor: pointer;
 }
 
-.chart-container .recharts-pie-label-line {
-  stroke: var(--border-strong);
+button.pie-legend-item:hover {
+  background: var(--surface-muted);
+}
+
+.pie-legend-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.pie-legend-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pie-legend-value {
+  flex: none;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
 }
 
 .chart-container .recharts-default-tooltip {
@@ -1474,6 +1510,6 @@ tbody tr:not(.receipt-row):hover td {
   }
 
   .chart-container {
-    height: 300px;
+    height: 220px;
   }
 }

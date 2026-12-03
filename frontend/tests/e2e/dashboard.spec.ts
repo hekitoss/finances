@@ -23,7 +23,7 @@ async function expectNoHorizontalPageScroll(page: Page) {
 
 const header = (page: Page) => page.locator(".table-wrap thead");
 const chartCard = (page: Page) => page.locator(".chart-card");
-const legend = (page: Page) => page.locator(".chart-container .recharts-legend-wrapper");
+const legend = (page: Page) => page.locator(".pie-legend");
 
 async function pickColumnFilter(page: Page, column: string, option: string) {
   await header(page).getByRole("button", { name: new RegExp(`^${column}`) }).click();
@@ -50,13 +50,13 @@ test.describe("desktop layout", () => {
 
   test("toggling a category from the legend does not move the legend", async ({ page }) => {
     await openDashboard(page);
-    const items = legend(page).locator(".recharts-legend-item");
-    await expect(items).toHaveText(["Food", "Gifts"]);
+    const items = legend(page).locator(".pie-legend-item");
+    await expect(items).toHaveText(["Food85.50", "Gifts12.00"]);
     const legendBefore = await box(legend(page));
     const chartBefore = await box(chartCard(page));
 
     await items.nth(1).click();
-    await expect(items.nth(0).locator(".legend-inactive")).toBeVisible();
+    await expect(items.nth(0).locator(".pie-legend-name.legend-inactive")).toBeVisible();
     expect(await box(legend(page))).toEqual(legendBefore);
     expect(await box(chartCard(page))).toEqual(chartBefore);
 

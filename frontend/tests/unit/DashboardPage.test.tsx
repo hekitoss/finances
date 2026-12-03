@@ -472,7 +472,7 @@ describe("Excel export", () => {
 });
 
 describe("category chart", () => {
-  const legendItems = () => Array.from(document.querySelectorAll<HTMLElement>(".recharts-legend-item"));
+  const legendItems = () => Array.from(document.querySelectorAll<HTMLElement>(".pie-legend-name"));
 
   it("leaves income out and lists every category in the legend", async () => {
     installFakeApi();
@@ -492,14 +492,14 @@ describe("category chart", () => {
 
     await user.click(legendItems()[1]);
     expect(categoriesInTable()).toEqual(["Transport", "Transport"]);
-    expect(within(legendItems()[0]).getByText("Food")).toHaveClass("legend-inactive");
+    expect(legendItems()[0]).toHaveClass("legend-inactive");
     expect(document.querySelectorAll(".recharts-pie-sector")).toHaveLength(1);
     // Shopping (no rate) and Income are excluded too, as the click keeps only Transport.
     expect(savedFilters().excludedCategories.sort()).toEqual(["Food", "Income", "Shopping"]);
 
     await user.click(legendItems()[0]);
     expect(categoriesInTable()).toEqual(["Food", "Food", "Food", "Transport", "Transport"]);
-    expect(within(legendItems()[0]).getByText("Food")).not.toHaveClass("legend-inactive");
+    expect(legendItems()[0]).not.toHaveClass("legend-inactive");
 
     // Unchecking the last checked categories goes back to everything checked.
     await user.click(legendItems()[0]);
