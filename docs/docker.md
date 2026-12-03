@@ -1,8 +1,8 @@
 # Запуск в Docker
 
-Сервер (сайт на порту 8080 и Telegram-бот) можно запускать не из IDEA, а в контейнере `finances_app`. Он сам поднимается вместе с Docker Desktop (`restart: unless-stopped`). База остаётся прежним контейнером `finances_db` из `docker-compose.yml`: новый compose-файл её не трогает и не пересоздаёт, а подключается к ней через сеть `finances_net`.
+Сервер (сайт на порту 8080 и Telegram-бот) можно запускать не из IDEA, а в контейнере `finances_app`. Он сам поднимается вместе с Docker Desktop (`restart: unless-stopped`). База остаётся прежним контейнером `finances_db` из `docker-compose.db.yml`: новый compose-файл её не трогает и не пересоздаёт, а подключается к ней через сеть `finances_net`.
 
-Файлы: `Dockerfile` (собирает фронтенд и сервер внутри образа, Node и JDK на ПК не нужны), `docker-compose.app.yml`, `.env.example`.
+Файлы: `Dockerfile` (собирает фронтенд и сервер внутри образа, Node и JDK на ПК не нужны), `docker-compose.yml`, `.env.example`.
 
 > **Не запускайте одновременно с сервером из IDEA.** Оба займут порт 8080, а два бота с одним токеном мешают друг другу: Telegram отдаёт каждое сообщение только одному из них, второй получает `409 Conflict`. Перед `up` остановите сервер в IDEA, а для работы в IDEA сначала остановите контейнер (см. ниже).
 
@@ -17,7 +17,7 @@
    docker network connect finances_net finances_db
    ```
 
-   Если `finances_db` когда-нибудь пересоздадут (например, после правки `docker-compose.yml`), вторую команду нужно повторить.
+   Если `finances_db` когда-нибудь пересоздадут (например, после правки `docker-compose.db.yml`), вторую команду нужно повторить.
 
 2. **Секреты в `.env`.** Скопируйте `.env.example` в `.env` и впишите токен и ключи. Если они уже заданы через `setx`, можно перенести их одной командой (перезапишет `.env`):
 
@@ -34,7 +34,7 @@
 ## Запуск и обновление
 
 ```powershell
-docker compose -f docker-compose.app.yml up -d --build
+docker compose up -d --build
 ```
 
 Та же команда пересобирает образ после изменений в коде или фронтенде; `npm run build` и сборка в IDEA для этого не нужны. Первая сборка занимает несколько минут (скачиваются Node, Gradle и зависимости), следующие быстрее.
@@ -43,10 +43,10 @@ docker compose -f docker-compose.app.yml up -d --build
 
 | Что | Команда |
 |---|---|
-| Лог в реальном времени | `docker compose -f docker-compose.app.yml logs -f` |
-| Остановить (например, чтобы запустить из IDEA) | `docker compose -f docker-compose.app.yml stop` |
-| Запустить снова без пересборки | `docker compose -f docker-compose.app.yml start` |
-| Удалить контейнер (данные на ПК остаются) | `docker compose -f docker-compose.app.yml down` |
+| Лог в реальном времени | `docker compose logs -f` |
+| Остановить (например, чтобы запустить из IDEA) | `docker compose stop` |
+| Запустить снова без пересборки | `docker compose start` |
+| Удалить контейнер (данные на ПК остаются) | `docker compose down` |
 
 ## Где что лежит
 

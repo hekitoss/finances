@@ -57,7 +57,7 @@ flowchart LR
 
 ```powershell
 # 1. База данных
-docker compose up -d
+docker compose -f docker-compose.db.yml up -d
 Get-Content db-script/init.sql -Raw | docker exec -i finances_db psql -U finances_user -d finances
 
 # 2. Фронтенд (сборка в frontend/dist, его раздаёт сервер)

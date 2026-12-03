@@ -11,7 +11,7 @@
 ## 1. База данных
 
 ```powershell
-docker compose up -d
+docker compose -f docker-compose.db.yml up -d
 ```
 
 Поднимается контейнер `finances_db` (PostgreSQL 16) на порту `5432`. Данные хранятся в томе `finances_pg_data` и переживают перезапуск контейнера.
@@ -71,7 +71,7 @@ java -jar build\libs\finances-all.jar
 | `PORT` | `8080` | Порт веб-сервера |
 | `DB_URL` | `jdbc:postgresql://localhost:5432/finances` | Адрес базы |
 | `DB_USER` | `finances_user` | Пользователь базы |
-| `DB_PASSWORD` | `change_me_please` | Пароль базы (смените вместе с `docker-compose.yml`) |
+| `DB_PASSWORD` | `change_me_please` | Пароль базы (смените вместе с `docker-compose.db.yml`) |
 | `TELEGRAM_BOT_TOKEN` | — | Токен бота от @BotFather. Без него бот не запускается, сайт работает |
 | `TELEGRAM_USERS_FILE` | `bot.properties` | Путь к файлу с разрешёнными пользователями |
 | `TELEGRAM_USERS` | — | Дополнительные пользователи `id:Имя,id:Имя`; перекрывают файл |
@@ -118,7 +118,7 @@ setx GEMINI_API_KEY "AIza..."
 
 Сервер сам делает бэкап раз в месяц: при старте и затем каждые 6 часов проверяет, есть ли в папке `backup/` дамп за текущий месяц, и если нет — запускает `pg_dump` в контейнере `finances_db` и сохраняет `backup/finances-ГГГГ-ММ-ДД.sql`. Хранятся последние 12 файлов, более старые удаляются. Нужно, чтобы Docker с базой был запущен; ошибка пишется в лог и в `backup/last-error.log`, следующая попытка через 6 часов.
 
-Восстановление в пустую базу (например, после `docker compose down -v && docker compose up -d`):
+Восстановление в пустую базу (например, после `docker compose -f docker-compose.db.yml down -v`, а затем `docker compose -f docker-compose.db.yml up -d`):
 
 ```powershell
 Get-Content backup\finances-2026-10-12.sql -Raw | docker exec -i finances_db psql -U finances_user -d finances
@@ -150,7 +150,7 @@ Get-Content backup\finances-2026-10-12.sql -Raw | docker exec -i finances_db psq
 
 - **У сайта и REST API нет авторизации.** Любой, кто может открыть порт 8080, может читать и удалять данные. Не делайте проброс порта на роутере.
 - **Секреты** — `TELEGRAM_BOT_TOKEN`, `GEMINI_API_KEY`, `ANTHROPIC_API_KEY` — только в переменных окружения. При утечке: `/revoke` у @BotFather, удаление ключа в AI Studio или Anthropic Console.
-- **Пароль базы** по умолчанию (`change_me_please`) записан в `docker-compose.yml` и `Database.kt`. Если база доступна не только с этого компьютера — смените его.
+- **Пароль базы** по умолчанию (`change_me_please`) записан в `docker-compose.db.yml` и `Database.kt`. Если база доступна не только с этого компьютера — смените его.
 - **Telegram id** не является секретом: бот проверяет поле `from.id`, которое проставляют серверы Telegram, подделать его нельзя.
 - **Данные для ИИ.** В Gemini/Claude уходят текст сообщения или файл чека и список категорий. На бесплатном тарифе Gemini Google может использовать запросы для улучшения моделей.
 

@@ -40,7 +40,8 @@ flowchart TB
 ```
 finances/
 ├── build.gradle.kts            # зависимости backend, shadowJar
-├── docker-compose.yml          # PostgreSQL 16
+├── docker-compose.yml          # сервер и бот в Docker (finances_app)
+├── docker-compose.db.yml       # PostgreSQL 16 (finances_db)
 ├── bot.properties              # разрешённые пользователи Telegram
 ├── db-script/
 │   ├── init.sql                          # схема + стартовые данные

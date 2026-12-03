@@ -1,5 +1,5 @@
 # Образ сервера finances: Ktor-сервер + Telegram-бот + собранный фронтенд.
-# Собирается из docker-compose.app.yml; база остаётся в контейнере finances_db.
+# Собирается из docker-compose.yml; база остаётся в контейнере finances_db.
 
 # 1. Фронтенд -> /frontend/dist
 FROM node:20-alpine AS frontend
